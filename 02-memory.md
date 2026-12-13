@@ -38,24 +38,24 @@ Skor 1 sampai 5 per kriteria, total 100 poin.
 
 Dampak ke deck: slide Tujuan perlu menyebut pengguna sasaran spesifik, perlu slide Dampak terpisah, dan demo yang berjalan penting karena bobotnya terbesar.
 
-Rubrik dan notebook brief tidak menyebut Mini Deadline.
+Rubrik dan notebook brief tidak menyebut Soft Deadline.
 
 ## 4. Deck presentasi
 
 - Link: https://claude.ai/artifact/SfogAyRNjEt57CLZaaGmJT
-- 14 slide, Bahasa Indonesia, catatan pembicara ada di tiap slide.
-- Urutan: cover, tujuan, alur, dataset, preproc, model, bin, metodologi, metrik, perkelas, tantangan, pelajaran, saran, demo.
+- 15 slide, Bahasa Indonesia, catatan pembicara ada di tiap slide.
+- Urutan: cover, tujuan, alur, dataset, preproc, model, bin, metodologi, metrik, perkelas, tantangan, pelajaran, dampak, saran, demo.
 - Semua angka (metrik, jumlah gambar, hasil per kelas), nama, URL Space, QR, dan temuan uji webcam masih placeholder `[__]`.
 - Pemetaan bin, split 70/15/15, dan ambang 60% masih draf. Insight dataset masih hipotesis.
 - Belum dicek visual di viewer.
 
-Rencana revisi: perkuat slide Tujuan, tambah slide Dampak, gabung slide Metrik dan Hasil per kelas, dan pertimbangkan versi ringkas untuk Mini Deadline.
+Revisi sesuai rubrik sudah dilakukan (Tujuan ditulis ulang, Dampak ditambah, Metrik digabung dengan tabel per kelas). Versi ringkas hanya jika Soft Deadline ternyata menuntutnya.
 
 ## 5. Pertanyaan terbuka
 
 1. **Daftar kelas dan dataset.** Rekomendasi: 6 kelas dataset (kaca, kertas, kardus, plastik, logam, residu), ditambah organik jika ada dataset tambahan (7 kelas). B3 masuk future work. Belum diputuskan.
 2. **Pengguna sasaran** (misalnya TPS3R, sekolah, kantor). Dibutuhkan untuk slide Tujuan dan Dampak.
-3. **Ketentuan Mini Deadline.** Tidak ada di notebook maupun rubrik. Tanyakan ke penyelenggara apakah cukup berupa rencana atau harus sudah memuat hasil, dan berapa batas slide.
+3. **Ketentuan Soft Deadline.** Tidak ada di notebook maupun rubrik. Soft deadline berarti tenggat target yang lentur. Belum jelas apakah ini setoran tengah dengan syarat sendiri atau hanya tanggal target pengumpulan akhir; tanyakan ke penyelenggara sebelum memangkas deck.
 4. **Koreksi dokumen 01.** Kalimat "Recall kelas B3 paling penting" di tabel 3.3 perlu diganti jika B3 tidak masuk dataset, menjadi recall kelas yang paling berisiko salah pilah.
 
 ## 6. Langkah berikutnya
