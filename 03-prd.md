@@ -1,6 +1,6 @@
 # PRD: EcoSort (Klasifikasi Jenis Sampah untuk TPS3R)
 
-Status: draf v0.1 (2026-12-18). Angka target di dokumen ini adalah usulan, bukan hasil. Hasil nyata diisi setelah evaluasi.
+Status: draf v0.2 (2026-12-18, arsitektur diubah ke inferensi di browser karena Space Docker gratis tidak tersedia). Angka target di dokumen ini adalah usulan, bukan hasil. Hasil nyata diisi setelah evaluasi.
 Dokumen terkait: `01-diskusi-perencanaan-project.md` (diskusi awal), `assessment_rubric.pdf` (rubrik).
 
 ---
@@ -66,12 +66,12 @@ Buka link → izinkan kamera → arahkan ke sampah → tekan "Ambil Foto"
 |---|---|---|
 | F1 | Ambil foto dari kamera (default kamera belakang, `facingMode: environment`) | Wajib |
 | F2 | Unggah foto dari file sebagai alternatif | Wajib |
-| F3 | Foto dikecilkan di sisi klien (sisi terpanjang sekitar 640 px, JPEG) sebelum dikirim | Wajib |
-| F4 | Kirim ke `POST /api/predict`, tampilkan label, confidence, bin | Wajib |
+| F3 | Foto diubah ke input model (224x224, normalisasi ImageNet) di browser | Wajib |
+| F4 | Jalankan model ONNX di browser (`onnxruntime-web`), tampilkan label, confidence, bin | Wajib |
 | F5 | Jika confidence < threshold (default 0,60), tampilkan status "Tidak yakin, cek manual" dan jangan tampilkan bin sebagai keputusan | Wajib |
 | F6 | Tampilkan 3 kemungkinan teratas beserta persentase | Wajib |
-| F7 | Tampilkan versi model dan daftar kelas dari `/api/model-info` | Wajib |
-| F8 | Tangani kegagalan: kamera ditolak, tidak ada kamera, jaringan gagal, file bukan gambar, ukuran terlalu besar | Wajib |
+| F7 | Tampilkan versi model dan daftar kelas dari `model/manifest.json` | Wajib |
+| F8 | Tangani kegagalan: kamera ditolak, tidak ada kamera, model gagal dimuat (jaringan), file bukan gambar | Wajib |
 | F9 | Pratinjau foto yang sedang diproses | Sebaiknya |
 | F10 | Riwayat hasil selama sesi (hanya di memori browser) | Opsional, v2 |
 
@@ -79,11 +79,11 @@ Buka link → izinkan kamera → arahkan ke sampah → tekan "Ambil Foto"
 
 | Aspek | Target (usulan) |
 |---|---|
-| Latensi inferensi | p95 di bawah 2 detik di Space CPU, tidak termasuk cold start |
-| Cold start | di bawah 60 detik; tampilkan pesan "server sedang bangun" jika perlu |
+| Latensi inferensi | di bawah 2 detik per foto di ponsel menengah, tidak termasuk pemuatan model awal |
+| Pemuatan awal | model terunduh sekali (di bawah 20 MB) lalu di-cache browser; tampilkan "Memuat model…" saat pertama |
 | Ukuran model | di bawah 20 MB (ONNX MobileNetV2) |
-| Privasi | foto tidak disimpan; diproses di memori lalu dibuang |
-| Keamanan | batasi ukuran unggahan (misalnya 5 MB), validasi tipe konten, tanpa autentikasi di v1 |
+| Privasi | foto tidak pernah meninggalkan perangkat (inferensi di browser), tidak ada penyimpanan |
+| Keamanan | tanpa backend dan tanpa autentikasi di v1; validasi tipe file di klien |
 | Aksesibilitas | kontras warna WCAG AA, status tidak hanya lewat warna (ikon dan teks), target sentuh minimal 48 px |
 | Kompatibilitas | Chrome Android dan Chrome/Edge desktop terbaru; HTTPS wajib untuk kamera |
 | Bahasa | Indonesia |
@@ -91,7 +91,7 @@ Buka link → izinkan kamera → arahkan ke sampah → tekan "Ambil Foto"
 ## 9. Model dan data
 
 - **Kelas v1 (6):** kaca, kertas, kardus, plastik, logam, residu. Sumber dataset: TrashNet atau Garbage Classification (Kaggle); dipilih saat tahap EDA.
-- **Arsitektur:** MobileNetV2 transfer learning (feature extraction, lalu fine-tuning bertahap). Dilatih dengan PyTorch, diekspor ke ONNX.
+- **Arsitektur:** MobileNetV2 transfer learning (feature extraction, lalu fine-tuning bertahap). Dilatih dengan PyTorch, diekspor ke ONNX, dijalankan di browser.
 - **Split:** 70/15/15 (draf). Augmentasi: flip, rotasi, brightness/kontras, crop acak.
 - **Metrik:** accuracy, precision/recall/F1 per kelas, macro-F1, confusion matrix. Target usulan: macro-F1 test di atas 0,85. Kelas yang paling berisiko salah pilah dilaporkan terpisah.
 - **Domain gap:** dataset publik berlatar bersih, kamera nyata tidak. Uji tambahan dengan foto sendiri (minimal 10 foto per kelas) dilaporkan terpisah dari metrik test resmi.
@@ -111,33 +111,37 @@ Pemetaan ada di `manifest.json`, bukan di model, sehingga bisa diubah tanpa mela
 
 ## 10. Arsitektur
 
+HF Space gratis hanya mendukung tipe statis (Space Docker dan Gradio di CPU gratis butuh langganan PRO). Karena itu inferensi dijalankan **di browser**, tanpa backend.
+
 ```
-Browser (frontend statis)
-  kamera/upload → kecilkan → POST /api/predict
+Browser (Space statis, HTTPS)
+  kamera/upload → canvas 224x224 → normalisasi ImageNet
         ▼
-FastAPI di HF Space (Docker)
-  preprocess → onnxruntime (CPU) → softmax
-  → aturan keputusan (threshold, pemetaan bin dari manifest)
+  onnxruntime-web (WASM) → model.onnx → logits
         ▼
-JSON hasil
+  softmax → aturan keputusan (threshold, pemetaan bin dari manifest.json)
+        ▼
+  hasil di layar
 ```
 
-Satu HF Space bertipe Docker memuat API dan frontend. Repo GitHub memuat dokumentasi, PRD, dan notebook training.
+Satu Space statis memuat halaman, kode, dan model. Repo GitHub memuat dokumentasi, PRD, dan notebook training.
 
 ### Struktur repo Space
 
 ```
-app/            FastAPI (main.py, inference.py, schemas.py)
-frontend/       index.html, app.js, styles.css
-model/          model.onnx, manifest.json
-Dockerfile
-requirements.txt   (versi dipin)
-README.md
+index.html       halaman
+ecosort.js       preprocess, classify, decide
+model/           model.onnx, manifest.json
+README.md        konfigurasi Space (sdk: static)
 ```
 
-### Kontrak API
+### Antarmuka modul (`ecosort.js`)
 
-`POST /api/predict` (multipart, field `image`)
+- `loadModel()` memuat `manifest.json` dan `model.onnx`.
+- `classify(source)` menerima gambar/canvas/video dan mengembalikan objek hasil.
+- `decide(logits, manifest)` fungsi murni untuk threshold dan pemetaan bin (diuji terpisah).
+
+Bentuk hasil:
 
 ```json
 {
@@ -157,11 +161,6 @@ README.md
 
 Jika `uncertain` bernilai `true`, `bin` bernilai `null` dan frontend menampilkan status "Cek manual".
 
-`GET /api/model-info` mengembalikan `model_version`, `classes[]`, `threshold`, dan pemetaan bin.
-`GET /api/health` untuk cek hidup.
-
-Kode galat: 400 (bukan gambar), 413 (terlalu besar), 500 (galat model). Pesan galat berbahasa Indonesia.
-
 ### manifest.json
 
 ```json
@@ -173,6 +172,12 @@ Kode galat: 400 (bukan gambar), 413 (terlalu besar), 500 (galat model). Pesan ga
   "bins": { "kaca": { "name": "Kaca", "color": "#..." } }
 }
 ```
+
+### Risiko khusus arsitektur ini
+
+- **Kesesuaian preprocessing.** Resize canvas di browser tidak identik dengan PIL di training. Mitigasi: satu uji pencocokan antara prediksi Python dan JS pada sampel foto, dan model dilatih dengan augmentasi yang membuatnya toleran terhadap perbedaan kecil.
+- **Ketergantungan CDN.** `onnxruntime-web` dimuat dari CDN. Untuk demo final, berkas runtime sebaiknya disalin ke Space.
+- **Ponsel lama lambat.** Ukur latensi di ponsel nyata sebelum presentasi.
 
 ## 11. Spesifikasi layar
 
@@ -190,8 +195,8 @@ Satu halaman, satu kolom, mobile-first.
 | Hasil yakin | Warna bin memenuhi kartu, nama bin sangat besar, nama jenis, confidence, tombol "Foto Lagi", top 3 dilipat |
 | Hasil tidak yakin | Kartu abu dengan ikon peringatan, "Tidak yakin, cek manual", top 3 terbuka, tombol "Foto Lagi" |
 | Kamera ditolak/tidak ada | Penjelasan cara mengizinkan, tombol "Unggah dari file" menonjol |
-| Galat jaringan/server | Pesan singkat dan tombol "Coba lagi" |
-| Server sedang bangun | Pesan "Server sedang disiapkan, mohon tunggu" dengan penghitung |
+| Model gagal dimuat (jaringan) | Pesan singkat dan tombol "Coba lagi" |
+| Memuat model (pertama kali) | Pesan "Memuat model…" dengan indikator, tombol nonaktif |
 
 Prototipe klik tersedia sebagai artifact dan menjadi dasar frontend (lihat bagian 14).
 
@@ -203,7 +208,7 @@ Prototipe klik tersedia sebagai artifact dan menjadi dasar frontend (lihat bagia
 | Data | dataset publik | tambah foto sendiri untuk menutup domain gap |
 | Frontend | satu layar | riwayat sesi, polesan UI |
 | Model | MobileNetV2 | evaluasi ulang, opsional perbandingan arsitektur |
-| Deploy | Space Docker | ganti `model.onnx` dan `manifest.json` saja |
+| Deploy | Space statis | ganti `model.onnx` dan `manifest.json` saja |
 
 ## 13. Kriteria sukses v1
 
@@ -215,28 +220,28 @@ Prototipe klik tersedia sebagai artifact dan menjadi dasar frontend (lihat bagia
 
 ## 14. Rencana kerja ringkas
 
-Estimasi sebelumnya 9–12 jam dengan frontend sendiri, sehingga batas 10 jam ketat.
+Estimasi sekitar 8,5–11 jam dengan frontend sendiri (tanpa backend), sehingga batas 10 jam masih ketat.
 
 1. Kunci kelas dan dataset (0,5 jam)
 2. Setup repo GitHub dan Space (0,5)
 3. EDA dan preprocessing (1)
-4. Training dan ekspor ONNX (1,5–2)
+4. Training dan ekspor ONNX (1,5–2), termasuk uji pencocokan Python vs JS
 5. Evaluasi (0,5–1)
-6. API FastAPI (1)
+6. Modul inferensi browser `ecosort.js` (0,5; kerangka sudah ada)
 7. Frontend dari prototipe (2–3)
-8. Deploy Docker Space dan uji dari ponsel (1)
+8. Deploy Space statis dan uji dari ponsel (0,5–1)
 9. Dokumentasi, folder Drive, isi deck (1,5)
 
-**Urutan kerja:** model, API, lalu frontend. Jika training belum selesai di jam ke-7, kembali ke demo Gradio sebagai jaring pengaman.
+**Urutan kerja:** model, modul inferensi, lalu frontend. Jika frontend belum selesai di jam ke-9, pakai halaman minimal (upload dan hasil teks) sebagai jaring pengaman.
 
 ## 15. Risiko
 
 | Risiko | Dampak | Mitigasi |
 |---|---|---|
 | Domain gap (foto dataset vs kamera nyata) | Demo live jelek walau akurasi test tinggi | Augmentasi kuat, uji foto sendiri, tulis jujur di slide tantangan |
-| Deploy Docker Space bermasalah | Tidak ada link demo | Pin versi, ONNX Runtime CPU, siapkan fallback Gradio |
+| Preprocessing JS tidak cocok dengan Python | Prediksi demo berbeda dari metrik | Uji pencocokan pada sampel foto; augmentasi saat training |
 | Kamera diblokir (iframe, izin, HTTP) | Fitur utama tidak jalan | Buka lewat URL `*.hf.space`, sediakan upload file |
-| Cold start Space | Juri melihat layar kosong | Pesan status dan penghitung; buka Space sebelum presentasi |
+| Model 14 MB lambat diunduh pertama kali | Layar kosong sebentar | Pesan "Memuat model…" dan cache browser; buka Space sebelum presentasi |
 | Waktu 10 jam terlewati | v1 tidak lengkap | Urutan model → API → frontend; potong riwayat dan polesan |
 | Pemetaan bin tidak sesuai praktik TPS3R | Rekomendasi bin keliru | Konfirmasi ke pihak TPS3R; pemetaan ada di manifest sehingga mudah diubah |
 
