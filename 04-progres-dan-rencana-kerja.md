@@ -4,16 +4,16 @@ Diperbarui: 2026-12-19. Dokumen ini mencatat apa yang sudah dikerjakan, apa yang
 
 ## 1. Ringkasan
 
-Fondasi sudah selesai: perencanaan, PRD, prototipe layar, keputusan arsitektur, repo dan Space, dataset terkunci dan ter-split, skrip training dan ekspor teruji. Setelah catatan awal ini, ditambahkan: perbaikan preprocessing (center-crop persegi), kalibrasi threshold dari data validasi, runtime `onnxruntime-web` disalin ke Space, dan frontend asli ditulis (`index.html`, `style.css`, `app.js`). **Training penuh sedang berjalan dan belum selesai; frontend belum diuji di browser; demo publik belum ada.** Belum ada metrik resmi.
+Fondasi sudah selesai: perencanaan, PRD, prototipe layar, keputusan arsitektur, repo dan Space, dataset terkunci dan ter-split, skrip training dan ekspor teruji. Setelah catatan awal ini, ditambahkan: perbaikan preprocessing (center-crop persegi), kalibrasi threshold dari data validasi, runtime `onnxruntime-web` disalin ke Space, dan frontend asli ditulis (`index.html`, `style.css`, `app.js`). **Training penuh selesai (macro-F1 test 0,878), model sudah diekspor ke ONNX dan frontend sudah diuji di Chrome (headless). Demo publik belum ada karena Space masih privat dan belum diuji dari ponsel.** Hasil lengkap: `05-hasil-evaluasi-v1.md`.
 
 | Bagian | Status |
 |---|---|
 | Perencanaan dan dokumen (PRD, prototipe, rubrik, deck draf) | Selesai |
 | Setup repo dan Space | Selesai (Space masih privat, `sources/` belum repo git) |
 | Dataset dan EDA | Selesai |
-| Training dan evaluasi | Run penuh sedang berjalan (belum selesai) |
-| Modul inferensi browser | Siap, runtime disalin ke Space; belum diuji di browser |
-| Frontend | Ditulis dari prototipe; belum diuji di browser |
+| Training dan evaluasi | Selesai (macro-F1 test 0,878) |
+| Modul inferensi browser | Selesai; diuji di Chrome, cocok dengan Python (24/24) |
+| Frontend | Selesai dan diuji di Chrome (desktop, kamera palsu); belum diuji di ponsel |
 | Deploy, uji ponsel, dokumentasi akhir, deck | Belum |
 
 ## 2. Sudah dikerjakan
@@ -69,11 +69,11 @@ Fondasi sudah selesai: perencanaan, PRD, prototipe layar, keputusan arsitektur, 
 | 1 | Kunci kelas dan dataset | 0,5 jam | Selesai |
 | 2 | Setup repo GitHub dan Space | 0,5 | Selesai (lihat catatan `sources/` di bagian 5) |
 | 3 | EDA dan preprocessing | 1 | Selesai untuk angka dan split. Grafik dan contoh gambar untuk slide belum dibuat |
-| 4 | Training dan ekspor ONNX | 1,5-2 | Run penuh berjalan; ekspor menunggu training selesai |
-| 5 | Evaluasi | 0,5-1 | Dihasilkan otomatis oleh skrip training. Analisis kelas yang sering tertukar belum |
-| 6 | Modul inferensi browser | 0,5 | Ditulis, termasuk center-crop dan runtime lokal. Uji di browser dan uji pencocokan dengan Python belum |
-| 7 | Frontend dari prototipe | 2-3 | Ditulis (kamera, unggah, hasil, kamera ditolak, galat). Belum diuji di browser |
-| 8 | Deploy Space statis dan uji ponsel | 0,5-1 | Belum (Space kosong sudah ada) |
+| 4 | Training dan ekspor ONNX | 1,5-2 | **Selesai** (training 252 detik; ONNX 8,5 MB) |
+| 5 | Evaluasi | 0,5-1 | **Selesai** (`05-hasil-evaluasi-v1.md`). Perbaikan residu opsional |
+| 6 | Modul inferensi browser | 0,5 | **Selesai** dan teruji |
+| 7 | Frontend dari prototipe | 2-3 | **Selesai** (kamera, unggah, hasil, kamera ditolak, galat). Belum diuji di ponsel |
+| 8 | Deploy Space statis dan uji ponsel | 0,5-1 | Terunggah ke Space privat. Uji dari ponsel dan publikasi belum |
 | 9 | Dokumentasi, folder Drive, isi deck | 1,5 | Belum |
 
 Sisa estimasi dari PRD: sekitar 6,25-8,75 jam kerja aktif (perkiraan, bukan hasil pengukuran).
