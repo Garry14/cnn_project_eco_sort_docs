@@ -111,7 +111,7 @@ Pemetaan ada di `manifest.json`, bukan di model, sehingga bisa diubah tanpa mela
 
 ## 10. Arsitektur
 
-HF Space gratis hanya mendukung tipe statis (Space Docker dan Gradio di CPU gratis butuh langganan PRO). Karena itu inferensi dijalankan **di browser**, tanpa backend.
+HF Space gratis hanya mendukung tipe statis (Space Docker dan Gradio di CPU gratis butuh langganan PRO). Karena itu inferensi inti dijalankan **di browser**, tanpa backend. Sebuah backend opsional tersedia (lihat "Backend opsional" di bawah) tetapi belum di-deploy.
 
 ```
 Browser (Space statis, HTTPS)
@@ -172,6 +172,17 @@ Jika `uncertain` bernilai `true`, `bin` bernilai `null` dan frontend menampilkan
   "bins": { "kaca": { "name": "Kaca", "color": "#..." } }
 }
 ```
+
+### Backend opsional
+
+`sources/backend/` berisi API FastAPI yang menjalankan model ONNX yang sama. Aplikasi web tidak membutuhkannya.
+
+- Endpoint: `GET /api/health`, `GET /api/model-info`, `POST /api/predict` (multipart, field `image`). Bentuk hasil sama dengan hasil mode perangkat ditambah `"source": "server"`.
+- Preprocessing identik dengan training (EXIF, center-crop, resize PIL, normalisasi ImageNet); diverifikasi oleh uji otomatis terhadap logit pipeline training.
+- Mode server di aplikasi web dimatikan secara bawaan (`space/config.js`, `API_BASE` kosong). Jika diisi, foto dikirim ke server dan pengguna diberi tahu; bila server gagal atau lebih lambat dari 8 detik, aplikasi otomatis memakai model di perangkat.
+- Pengiriman foto ke server mengubah klaim privasi: dengan mode server aktif, foto **meninggalkan perangkat** (tidak disimpan oleh kode backend ini, tetapi melewati jaringan dan server).
+- Status: kode, 11 uji otomatis, dan container Docker diverifikasi secara lokal. Belum di-deploy karena Space Docker gratis tidak tersedia (butuh PRO) dan pilihan hosting menunggu keputusan pemilik.
+- Belum ada: autentikasi dan pembatasan laju.
 
 ### Risiko khusus arsitektur ini
 

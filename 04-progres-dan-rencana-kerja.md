@@ -62,6 +62,12 @@ Fondasi sudah selesai: perencanaan, PRD, prototipe layar, keputusan arsitektur, 
 - **Runtime lokal:** `onnxruntime-web` 1.20.1 disalin ke `space/vendor/ort/` (satu thread, karena Space statis tidak mendukung multi-thread).
 - **Frontend:** `space/index.html`, `style.css`, `app.js`. Belum diuji di browser; skrip uji Playwright disiapkan tetapi belum dijalankan.
 
+### Backend opsional (ditambahkan atas permintaan)
+- `sources/backend/`: FastAPI, 11 uji otomatis lulus, Dockerfile. Container dibangun dan dijalankan lokal (sehat, non-root, 529 MB).
+- Terhubung ke aplikasi web lewat `space/config.js` (`API_BASE`, kosong secara bawaan) dengan fallback otomatis ke model di perangkat. Diuji dalam 6 skenario di Chrome: bawaan, server hidup, server mati, server membalas 500, respons tidak valid, server terlalu lambat.
+- **Belum di-deploy.** Space Docker gratis butuh PRO; pilihan hosting menunggu keputusan pemilik (lihat `sources/backend/README.md`).
+- Konsekuensi privasi: bila mode server diaktifkan, foto meninggalkan perangkat.
+
 ## 3. Posisi terhadap rencana PRD (bagian 14)
 
 | # | Tahap | Estimasi PRD | Status |
