@@ -9,7 +9,7 @@ Model final (v1.1) sudah dilatih, dievaluasi, diekspor, dan terpasang di Space p
 | Bagian | Status |
 |---|---|
 | Perencanaan dan dokumen (PRD, prototipe, rubrik, deck draf) | Selesai |
-| Setup repo dan Space | Selesai (Space masih privat, `sources/` git lokal tanpa remote) |
+| Setup repo dan Space | Selesai (Space masih privat, `sources/` di GitHub `Garry14/cnn_project_eco_sort_sources`) |
 | Dataset dan EDA | Selesai |
 | Training dan evaluasi | Selesai (macro-F1 test 0,918; akurasi 0,929). Lihat `05-hasil-evaluasi-v1.md` |
 | Modul inferensi browser | Selesai; diuji di Chrome, cocok dengan Python (24/24) |
@@ -94,13 +94,13 @@ Model final (v1.1) sudah dilatih, dievaluasi, diekspor, dan terpasang di Space p
 4. Folder Google Drive publik dan Google Form.
 5. Isi placeholder deck: nama, statistik konteks (sumber resmi), lisensi, angka dampak, QR.
 6. Konfirmasi pemetaan bin dengan TPS3R.
-7. Tentukan remote untuk `sources/` (kini git lokal) dan hosting backend (opsional).
+7. Tentukan hosting backend (opsional). Kode `sources/` sudah di GitHub `Garry14/cnn_project_eco_sort_sources`.
 8. Jawab pertanyaan Soft Deadline.
 
 ## 5. Terbuka dan risiko
 
 - **Soft Deadline belum jelas.** Tenggat v1 menurut asumsi PRD adalah Sabtu 2026-12-19. Perlu dikonfirmasi apakah itu setoran akhir atau tengah, dan jam batasnya.
-- **`sources/` hanya git lokal** (belum ada remote), jadi belum punya cadangan.
+- **`sources/`** sudah di GitHub (`Garry14/cnn_project_eco_sort_sources`).
 - **Pemetaan bin dan warna** masih draf, belum divalidasi dengan praktik TPS3R.
 - **Domain gap:** akurasi di test set TrashNet akan lebih tinggi dari performa dengan kamera nyata. Karena itu uji foto sendiri wajib.
 - **Kelas `residu` kecil (137 gambar):** metriknya akan paling tidak stabil. Jelaskan di slide.
@@ -114,7 +114,7 @@ cnn_project_eco_sort/
   docs/                 repo git, GitHub: dokumentasi (PRD, catatan, rubrik, dokumen ini)
   sources/
     training/           kode EDA, training, ekspor, hasil evaluasi
-    backend/            API FastAPI opsional (git lokal)
+    backend/            API FastAPI opsional (repo GitHub terpisah)
   space/                repo git lokal; dideploy ke HF Space grx114/ecosort (lewat hf upload)
   data/                 dataset mentah dan hasil ekstrak (tidak di git)
   artifacts/            checkpoint model hasil training (best.pt final, best_baseline_v1.pt; tidak di git)

@@ -26,7 +26,7 @@ Kalau kamera ditolak, aplikasi menampilkan cara mengizinkannya, dan **Unggah dar
 
 **Dari kode (lokal):** unduh isi Space (`hf download grx114/ecosort --repo-type space --local-dir ecosort`), lalu `cd ecosort && python -m http.server 7860` dan buka http://localhost:7860. Jangan buka `index.html` langsung dari file. Foto diproses di perangkat.
 
-**Memeriksa kode:** backend opsional dan 11 ujinya dijelaskan di `sources/backend/README.md` (`python -m pytest -q`); skrip training ada di `sources/training/`. Panduan bergambar untuk juri tersedia sebagai deck terpisah.
+**Memeriksa kode:** backend opsional dan 11 ujinya dijelaskan di `sources/backend/README.md` (`python -m pytest -q`); skrip training ada di `sources/training/`. Kode (training dan backend): https://github.com/Garry14/cnn_project_eco_sort_sources Panduan bergambar untuk juri tersedia sebagai deck terpisah.
 
 ## Hasil singkat
 
