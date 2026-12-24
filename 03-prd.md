@@ -124,7 +124,7 @@ Browser (Space statis, HTTPS)
   hasil di layar
 ```
 
-Satu Space statis memuat halaman, kode, dan model. Repo GitHub memuat dokumentasi, PRD, dan notebook training.
+Satu Space statis memuat halaman, kode, dan model. Repo GitHub `docs/` memuat dokumentasi dan PRD. Kode EDA, training, dan ekspor model ada di `sources/training/`.
 
 ### Struktur repo Space
 
