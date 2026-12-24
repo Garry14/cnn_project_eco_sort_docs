@@ -1,26 +1,27 @@
 # Progres dan Rencana Kerja EcoSort
 
-Diperbarui: 2026-12-19. Dokumen ini mencatat apa yang sudah dikerjakan, apa yang berjalan, apa yang tersisa, dan posisi terhadap rencana di `03-prd.md` bagian 14. Perbarui dokumen ini setiap selesai satu tahap.
+Diperbarui: 2026-12-24. Dokumen ini mencatat apa yang sudah dikerjakan, apa yang tersisa, dan posisi terhadap rencana di `03-prd.md` bagian 14.
 
 ## 1. Ringkasan
 
-Fondasi sudah selesai: perencanaan, PRD, prototipe layar, keputusan arsitektur, repo dan Space, dataset terkunci dan ter-split, skrip training dan ekspor teruji. Setelah catatan awal ini, ditambahkan: perbaikan preprocessing (center-crop persegi), kalibrasi threshold dari data validasi, runtime `onnxruntime-web` disalin ke Space, dan frontend asli ditulis (`index.html`, `style.css`, `app.js`). **Training penuh selesai (macro-F1 test 0,878), model sudah diekspor ke ONNX dan frontend sudah diuji di Chrome (headless). Demo publik belum ada karena Space masih privat dan belum diuji dari ponsel.** Hasil lengkap: `05-hasil-evaluasi-v1.md`.
+Model final (v1.1) sudah dilatih, dievaluasi, diekspor, dan terpasang di Space privat. Yang tersisa terutama pekerjaan yang hanya bisa dilakukan pemilik: uji di ponsel, foto sendiri, publikasi Space, folder Drive dan form.
 
 | Bagian | Status |
 |---|---|
 | Perencanaan dan dokumen (PRD, prototipe, rubrik, deck draf) | Selesai |
-| Setup repo dan Space | Selesai (Space masih privat, `sources/` belum repo git) |
+| Setup repo dan Space | Selesai (Space masih privat, `sources/` git lokal tanpa remote) |
 | Dataset dan EDA | Selesai |
-| Training dan evaluasi | Selesai (macro-F1 test 0,878) |
+| Training dan evaluasi | Selesai (macro-F1 test 0,918; akurasi 0,929). Lihat `05-hasil-evaluasi-v1.md` |
 | Modul inferensi browser | Selesai; diuji di Chrome, cocok dengan Python (24/24) |
-| Frontend | Selesai dan diuji di Chrome (desktop, kamera palsu); belum diuji di ponsel |
-| Deploy, uji ponsel, dokumentasi akhir, deck | Belum |
+| Frontend | Selesai, diuji di Chrome (desktop, kamera palsu, 24/24 cocok dengan Python); belum diuji di ponsel |
+| Deck presentasi dan panduan juri | Selesai dengan angka nyata; sisa placeholder: nama, statistik konteks, temuan uji ponsel, QR |
+| Uji ponsel, foto sendiri, publikasi Space, Drive dan form | Belum (pemilik) |
 
 ## 2. Sudah dikerjakan
 
 ### Perencanaan dan dokumen
 - Diskusi awal, pemilihan nama EcoSort, pemetaan ke 8 poin presentasi: `01-diskusi-perencanaan-project.md`.
-- Deck presentasi 15 slide (bahasa Indonesia) sesuai rubrik. Semua angka masih placeholder `[__]`.
+- Deck presentasi 15 slide (bahasa Indonesia) sesuai rubrik, sudah diisi angka final. Deck kedua: panduan juri (13 slide, cara mencoba aplikasi dari kode).
 - **PRD v0.2:** `03-prd.md` (persona petugas TPS3R, kebutuhan, spesifikasi layar, risiko). Sudah di GitHub.
 - **Prototipe layar** (artifact, bisa diklik): https://claude.ai/artifact/NZnUPm19EyUiVMc6L53rjE. Berisi alur utama dan layar kamera ditolak.
 
@@ -54,13 +55,18 @@ Fondasi sudah selesai: perencanaan, PRD, prototipe layar, keputusan arsitektur, 
 - `sources/training/02_train.py`: MobileNetV2, 2 tahap (kepala lalu fine-tuning blok akhir), augmentasi, class weight, pemilihan model dari macro-F1 validasi, test set dipakai sekali. **Teruji dengan run singkat (1 epoch per tahap) di GPU; selesai tanpa galat.** Hasil run singkat itu bukan hasil resmi dan sudah dihapus.
 - `sources/training/03_export_onnx.py`: ekspor ONNX, cek kecocokan dengan PyTorch, simpan logit sampel untuk uji pencocokan dengan JavaScript. **Teruji:** selisih logit maksimum 9e-06, prediksi sama 24 dari 24. Ukuran model sekitar 8,9 MB.
 - `space/ecosort.js`: preprocessing, inferensi, aturan keputusan. Fungsi keputusan (`decide`, threshold, pemetaan bin) teruji di Node. **Belum teruji:** jalur ONNX dan preprocessing canvas di browser (butuh model nyata).
-- `space/model/manifest.json`: kelas, threshold 0,6, pemetaan bin. Warna dan pemetaan masih draf.
+- `space/model/manifest.json`: kelas, threshold 0,55 (dari validasi), model v1.1. Warna dan pemetaan bin masih draf.
 
 ### Perubahan setelah catatan awal
 - **Preprocessing:** training, ekspor, dan `ecosort.js` kini memotong persegi dari tengah lalu mengecilkan ke 224x224 (sebelumnya diregangkan). Alasannya, frame kamera ponsel berbeda rasio dengan foto TrashNet 4:3.
 - **Threshold:** dipilih dari data validasi (threshold terendah dengan akurasi prediksi yang diterima minimal 0,95), bukan 0,6 tetap. Ditulis ke `results/threshold.json` dan ke `manifest.json` saat ekspor.
 - **Runtime lokal:** `onnxruntime-web` 1.20.1 disalin ke `space/vendor/ort/` (satu thread, karena Space statis tidak mendukung multi-thread).
-- **Frontend:** `space/index.html`, `style.css`, `app.js`. Belum diuji di browser; skrip uji Playwright disiapkan tetapi belum dijalankan.
+- **Frontend:** `space/index.html`, `style.css`, `app.js`. Diuji di Chrome (unggah, kamera palsu, bukan gambar, kamera ditolak) dengan model v1.1 tanpa galat konsol.
+
+### Perbaikan residu dan model final
+- Enam konfigurasi dibandingkan hanya di validasi; pemenang D (`--unfreeze-from 5 --ft-epochs 20 --cw-power 0.5`), macro-F1 validasi 0,874 → 0,916. Test: akurasi 0,899 → 0,929, macro-F1 0,878 → 0,918, presisi residu 0,581 → 0,731.
+- Threshold baru 0,55: 90,7% gambar test diputuskan otomatis dengan akurasi 96,8%.
+- Model v1.1 terpasang di Space (privat).
 
 ### Backend opsional (ditambahkan atas permintaan)
 - `sources/backend/`: FastAPI, 11 uji otomatis lulus, Dockerfile. Container dibangun dan dijalankan lokal (sehat, non-root, 529 MB).
@@ -70,38 +76,31 @@ Fondasi sudah selesai: perencanaan, PRD, prototipe layar, keputusan arsitektur, 
 
 ## 3. Posisi terhadap rencana PRD (bagian 14)
 
-| # | Tahap | Estimasi PRD | Status |
-|---|---|---|---|
-| 1 | Kunci kelas dan dataset | 0,5 jam | Selesai |
-| 2 | Setup repo GitHub dan Space | 0,5 | Selesai (lihat catatan `sources/` di bagian 5) |
-| 3 | EDA dan preprocessing | 1 | Selesai untuk angka dan split. Grafik dan contoh gambar untuk slide belum dibuat |
-| 4 | Training dan ekspor ONNX | 1,5-2 | **Selesai** (training 252 detik; ONNX 8,5 MB) |
-| 5 | Evaluasi | 0,5-1 | **Selesai** (`05-hasil-evaluasi-v1.md`). Perbaikan residu opsional |
-| 6 | Modul inferensi browser | 0,5 | **Selesai** dan teruji |
-| 7 | Frontend dari prototipe | 2-3 | **Selesai** (kamera, unggah, hasil, kamera ditolak, galat). Belum diuji di ponsel |
-| 8 | Deploy Space statis dan uji ponsel | 0,5-1 | Terunggah ke Space privat. Uji dari ponsel dan publikasi belum |
-| 9 | Dokumentasi, folder Drive, isi deck | 1,5 | Belum |
+| # | Tahap | Status |
+|---|---|---|
+| 1-2 | Kunci kelas dan dataset; setup repo dan Space | Selesai |
+| 3 | EDA dan preprocessing | Selesai |
+| 4 | Training dan ekspor ONNX | Selesai (final 390 detik; ONNX 8,9 MB) |
+| 5 | Evaluasi | Selesai, termasuk perbaikan residu |
+| 6-7 | Modul inferensi browser dan frontend | Selesai dan teruji di Chrome |
+| 8 | Deploy Space statis dan uji ponsel | Space terunggah (privat). Uji ponsel dan publikasi belum |
+| 9 | Dokumentasi, folder Drive, isi deck | Dokumentasi dan deck selesai; folder Drive dan form belum |
 
-Sisa estimasi dari PRD: sekitar 6,25-8,75 jam kerja aktif (perkiraan, bukan hasil pengukuran).
+## 4. Yang tersisa (pemilik)
 
-## 4. Akan dikerjakan, berurutan
-
-1. **Training penuh** (`02_train.py`): sekitar 17 epoch, waktu per epoch belum diukur. Hasilnya `metrics.json` dan `confusion_matrix.png`. Catat durasi run ini.
-2. **Ekspor ONNX** (`03_export_onnx.py`) ke `space/model/model.onnx`, naikkan `model_version` di manifest ke `v1.0`.
-3. **Uji pencocokan Python vs browser** memakai `results/parity.json`. Kalau prediksi berbeda, perbaiki preprocessing di `ecosort.js`.
-4. **Analisis hasil:** kelas yang sering tertukar, per-kelas recall (terutama `residu` yang kecil).
-5. **Uji foto sendiri:** minimal 10 foto per kelas dari kamera ponsel. Laporkan terpisah dari metrik test resmi (domain gap).
-6. **Bangun frontend** dari prototipe: kamera belakang, unggah file, keadaan memuat, hasil yakin, tidak yakin, kamera ditolak, model gagal dimuat.
-7. **Salin runtime `onnxruntime-web` ke Space** supaya demo tidak bergantung pada CDN.
-8. **Deploy dan uji dari ponsel** lewat URL `*.hf.space` langsung (bukan iframe). Ukur latensi.
-9. **Jadikan Space publik** sebelum link dikirim.
-10. **Dokumentasi:** README GitHub yang rapi, folder Google Drive publik, link di form.
-11. **Isi deck** dengan angka nyata dan hapus semua placeholder `[__]`.
+1. **Uji dari ponsel** (kamera belakang) lewat `https://grx114-ecosort.static.hf.space` saat login HF (Space masih privat). Catat latensi.
+2. **Foto sendiri:** target 60, minimal 30, dari kamera ponsel. Laporkan terpisah dari metrik test (domain gap). Isi temuan di slide Pelajaran.
+3. **Jadikan Space publik** sebelum link dikirim.
+4. Folder Google Drive publik dan Google Form.
+5. Isi placeholder deck: nama, statistik konteks (sumber resmi), lisensi, angka dampak, QR.
+6. Konfirmasi pemetaan bin dengan TPS3R.
+7. Tentukan remote untuk `sources/` (kini git lokal) dan hosting backend (opsional).
+8. Jawab pertanyaan Soft Deadline.
 
 ## 5. Terbuka dan risiko
 
-- **Soft Deadline belum jelas.** Hari ini Sabtu 2026-12-19, tenggat v1 menurut asumsi PRD. Perlu dikonfirmasi apakah itu setoran akhir atau tengah, dan jam batasnya.
-- **`sources/` belum repo git.** Kode training belum punya riwayat versi atau cadangan. Perlu diputuskan: repo GitHub sendiri, atau digabung ke repo yang ada.
+- **Soft Deadline belum jelas.** Tenggat v1 menurut asumsi PRD adalah Sabtu 2026-12-19. Perlu dikonfirmasi apakah itu setoran akhir atau tengah, dan jam batasnya.
+- **`sources/` hanya git lokal** (belum ada remote), jadi belum punya cadangan.
 - **Pemetaan bin dan warna** masih draf, belum divalidasi dengan praktik TPS3R.
 - **Domain gap:** akurasi di test set TrashNet akan lebih tinggi dari performa dengan kamera nyata. Karena itu uji foto sendiri wajib.
 - **Kelas `residu` kecil (137 gambar):** metriknya akan paling tidak stabil. Jelaskan di slide.
@@ -114,9 +113,10 @@ Sisa estimasi dari PRD: sekitar 6,25-8,75 jam kerja aktif (perkiraan, bukan hasi
 cnn_project_eco_sort/
   docs/                 repo git, GitHub: dokumentasi (PRD, catatan, rubrik, dokumen ini)
   sources/
-    training/           kode EDA, training, ekspor (belum repo git)
+    training/           kode EDA, training, ekspor, hasil evaluasi
+    backend/            API FastAPI opsional (git lokal)
   space/                repo git lokal; dideploy ke HF Space grx114/ecosort (lewat hf upload)
   data/                 dataset mentah dan hasil ekstrak (tidak di git)
-  artifacts/            checkpoint model hasil training (belum ada; tidak di git)
+  artifacts/            checkpoint model hasil training (best.pt final, best_baseline_v1.pt; tidak di git)
   .venv-train/          lingkungan Python training (tidak di git)
 ```

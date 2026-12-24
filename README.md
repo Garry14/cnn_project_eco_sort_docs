@@ -12,7 +12,21 @@ Hugging Face Space: https://huggingface.co/spaces/grx114/ecosort
 
 > Catatan: Space ini baru dibuka untuk publik setelah uji akhir. Jika tautan menolak akses, berarti masih privat.
 
-Cara memakai: buka dari ponsel, izinkan kamera, arahkan ke satu sampah, tekan **Ambil Foto**. Bisa juga **Unggah dari file**. Kamera hanya berfungsi lewat HTTPS dan bukan di dalam iframe.
+## Panduan penggunaan
+
+**Di ponsel atau browser (paling mudah):** buka tautan demo di atas.
+
+1. Tunggu tulisan "Memuat model…" hilang (model 8,9 MB dimuat sekali). Pojok kanan atas harus menampilkan "Model v1.1 · 6 kelas".
+2. Ketuk **Mulai Kamera**, izinkan kamera, arahkan ke **satu** sampah dengan cahaya cukup, ketuk **Ambil Foto**. Atau ketuk **Unggah dari file** untuk memakai foto dari galeri.
+3. Baca hasil: **Masukkan ke bin** (nama dan warna bin), kelas terdeteksi, dan persentase yakin. **Lihat 3 kemungkinan teratas** menampilkan tiga kelas terdekat.
+4. Jika muncul **Tidak yakin, cek manual**, keyakinan tertinggi di bawah 55% dan aplikasi sengaja tidak memberi bin. Periksa sendiri sampahnya.
+5. Ketuk **Foto Lagi** untuk sampah berikutnya.
+
+Kalau kamera ditolak, aplikasi menampilkan cara mengizinkannya, dan **Unggah dari file** tetap bisa dipakai. Kamera hanya berfungsi lewat HTTPS atau localhost.
+
+**Dari kode (lokal):** unduh isi Space (`hf download grx114/ecosort --repo-type space --local-dir ecosort`), lalu `cd ecosort && python -m http.server 7860` dan buka http://localhost:7860. Jangan buka `index.html` langsung dari file. Foto diproses di perangkat.
+
+**Memeriksa kode:** backend opsional dan 11 ujinya dijelaskan di `sources/backend/README.md` (`python -m pytest -q`); skrip training ada di `sources/training/`. Panduan bergambar untuk juri tersedia sebagai deck terpisah.
 
 ## Hasil singkat
 
